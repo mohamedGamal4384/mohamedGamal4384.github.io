@@ -11,9 +11,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 const me=$('#me'), drop=()=>me.remove();
 if(me.complete&&!me.naturalWidth)drop();else me.onerror=drop;
 
-const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');seen.unobserve(e.target)}}));
-$$('.r').forEach(el=>seen.observe(el));
-
 const current=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+e.target.id))}),{rootMargin:'-40% 0px -55%'});
 $$('section[id]').forEach(s=>current.observe(s));
 
@@ -30,3 +27,10 @@ setTimeout(()=>plot.querySelectorAll('circle').forEach(c=>c.style.transform='non
 const zoom=$('#zoom'), big=zoom.querySelector('img');
 $$('.shot').forEach(b=>b.onclick=()=>{const i=b.querySelector('img');big.src=i.src;big.alt=i.alt;zoom.showModal()});
 zoom.onclick=e=>{if(e.target===zoom)zoom.close()};
+
+$$('.tabs').forEach(box=>{
+  const t=[...box.querySelectorAll('[role=tab]')];
+  const pick=n=>t.forEach((b,i)=>{b.setAttribute('aria-selected',i===n);b.tabIndex=i===n?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=i!==n});
+  t.forEach((b,i)=>{b.onclick=()=>pick(i);b.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();const n=(i+d+t.length)%t.length;pick(n);t[n].focus()}}});
+  pick(0);
+});
